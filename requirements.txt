@@ -1,2 +1,6 @@
 pandas
 streamlit
+google-genai
+pydantic
+python-dotenv
+pillow

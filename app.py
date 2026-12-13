@@ -1,11 +1,11 @@
 """
-Finance Pilot v0.2a — Persistent SQLite Database + Add Expense Form!
+Finance Pilot v0.2b — SQLite Database + AI Vision Receipt Scanner!
 
-What's new in v0.2a:
-- All expenses are saved permanently in a local SQLite database (finance_pilot.db)
-- You can add new expenses right inside the app (sidebar form)
-- You can import CSV files directly into the database
-- You can delete mistaken or duplicate charges by ID
+What's new in v0.2b:
+- Two tabs: Dashboard + AI Receipt Scanner
+- Upload a receipt photo (or try the built-in sample receipt)
+- Gemini Vision extracts merchant, date, line items, tax, and total as strict Pydantic JSON
+- Human-in-the-loop editable review table before saving rows into SQLite
 """
 
 from datetime import date
@@ -29,14 +29,17 @@ DEFAULT_CATEGORIES = [
 
 # 1. PAGE & DATABASE SETUP
 st.set_page_config(page_title="Finance Pilot", page_icon="🧾", layout="wide")
-st.title("🧾 Finance Pilot — Personal Finance Intelligence (v0.2a)")
-st.caption("Backed by SQLite — your expenses are now saved permanently on your computer.")
+st.title("🧾 Finance Pilot — Personal Finance Intelligence (v0.2b)")
+st.caption("Powered by SQLite + Gemini Vision AI — scan receipts, track spending, and spot anomalies.")
 
-SAMPLE_DATA_PATH = Path(__file__).parent / "data" / "sample_expenses.csv"
+DATA_DIR = Path(__file__).parent / "data"
+SAMPLE_DATA_PATH = DATA_DIR / "sample_expenses.csv"
+SAMPLE_RECEIPT_PATH = DATA_DIR / "sample_receipt.png"
+
 db.init_db()
 db.seed_sample_data_if_empty(SAMPLE_DATA_PATH)
 
-# 2. SIDEBAR: Add New Expense Form (writes to SQLite!)
+# 2. SIDEBAR: Add New Expense Form
 st.sidebar.header("1. Add New Expense")
 with st.sidebar.form("add_expense_form", clear_on_submit=True):
     tx_date = st.date_input("Date", value=date.today())
@@ -63,11 +66,11 @@ with st.sidebar.form("add_expense_form", clear_on_submit=True):
 
 # 3. SIDEBAR: Import CSV into SQLite
 st.sidebar.header("2. Import CSV to Database")
-uploaded_file = st.sidebar.file_uploader("Upload an expenses CSV", type=["csv"])
-if uploaded_file is not None:
+uploaded_csv = st.sidebar.file_uploader("Upload an expenses CSV", type=["csv"])
+if uploaded_csv is not None:
     if st.sidebar.button("📥 Import Uploaded Rows", width="stretch"):
         try:
-            csv_df = pd.read_csv(uploaded_file)
+            csv_df = pd.read_csv(uploaded_csv)
             added = db.import_csv_dataframe(csv_df)
             st.sidebar.success(f"Imported {added} transactions into SQLite!")
             st.rerun()
@@ -76,17 +79,13 @@ if uploaded_file is not None:
 
 # 4. LOAD ALL DATA FROM SQLITE
 df = db.get_all_transactions()
+if not df.empty:
+    df["date"] = pd.to_datetime(df["date"])
+    df["amount"] = pd.to_numeric(df["amount"])
 
-if df.empty:
-    st.info("Your database is empty. Add your first expense in the sidebar!")
-    st.stop()
-
-df["date"] = pd.to_datetime(df["date"])
-df["amount"] = pd.to_numeric(df["amount"])
-
-# 5. SIDEBAR: Filters
-st.sidebar.header("3. Filter Transactions")
-all_categories = sorted(df["category"].dropna().unique().tolist())
+# 5. SIDEBAR: Filters (applied to Dashboard tab)
+st.sidebar.header("3. Filter Dashboard")
+all_categories = sorted(df["category"].dropna().unique().tolist()) if not df.empty else []
 selected_categories = st.sidebar.multiselect(
     "Categories",
     options=all_categories,
@@ -94,84 +93,223 @@ selected_categories = st.sidebar.multiselect(
 )
 search_query = st.sidebar.text_input("Search merchant or item", placeholder="e.g., Milk, Netflix")
 
-filtered_df = df[df["category"].isin(selected_categories)]
-if search_query:
-    mask = (
-        filtered_df["merchant"].str.contains(search_query, case=False, na=False)
-        | filtered_df["item"].str.contains(search_query, case=False, na=False)
-    )
-    filtered_df = filtered_df[mask]
+# 6. MAIN TABS: Dashboard vs. AI Receipt Scanner
+tab_dashboard, tab_scanner = st.tabs(["📊 Dashboard", "📸 Scan Receipt (AI Vision)"])
 
-# 6. SUMMARY METRICS
-total_spend = filtered_df["amount"].sum()
-tx_count = len(filtered_df)
-avg_spend = filtered_df["amount"].mean() if tx_count > 0 else 0.0
-
-col1, col2, col3 = st.columns(3)
-col1.metric("Total Spend", f"${total_spend:,.2f}")
-col2.metric("Transactions", f"{tx_count}")
-col3.metric("Average Purchase", f"${avg_spend:,.2f}")
-
-st.divider()
-
-# 7. DUPLICATE CHARGE DETECTOR
-duplicates = filtered_df[
-    filtered_df.duplicated(subset=["date", "merchant", "item", "amount"], keep=False)
-]
-if not duplicates.empty:
-    dup_display = duplicates.copy()
-    dup_display["date"] = dup_display["date"].dt.strftime("%Y-%m-%d")
-    st.warning(
-        f"⚠️ Potential Duplicate Charges Detected ({len(duplicates)} matching rows)! "
-        "Note the ID below if you want to delete a duplicate:"
-    )
-    st.dataframe(dup_display, width="stretch", hide_index=True)
-
-# 8. CHARTS
-chart_col1, chart_col2 = st.columns(2)
-
-with chart_col1:
-    st.subheader("Spending by Category")
-    if not filtered_df.empty:
-        by_category = (
-            filtered_df.groupby("category")["amount"]
-            .sum()
-            .sort_values(ascending=False)
-        )
-        st.bar_chart(by_category)
+# ---------------- TAB 1: DASHBOARD ----------------
+with tab_dashboard:
+    if df.empty:
+        st.info("Your database is empty. Add an expense in the sidebar or scan a receipt!")
     else:
-        st.info("No transactions match your current filters.")
+        filtered_df = df[df["category"].isin(selected_categories)]
+        if search_query:
+            mask = (
+                filtered_df["merchant"].str.contains(search_query, case=False, na=False)
+                | filtered_df["item"].str.contains(search_query, case=False, na=False)
+            )
+            filtered_df = filtered_df[mask]
 
-with chart_col2:
-    st.subheader("Daily Spending Trend")
-    if not filtered_df.empty:
-        by_date = filtered_df.groupby("date")["amount"].sum().sort_index()
-        st.line_chart(by_date)
+        # Summary KPI metrics
+        total_spend = filtered_df["amount"].sum()
+        tx_count = len(filtered_df)
+        avg_spend = filtered_df["amount"].mean() if tx_count > 0 else 0.0
+
+        col1, col2, col3 = st.columns(3)
+        col1.metric("Total Spend", f"${total_spend:,.2f}")
+        col2.metric("Transactions", f"{tx_count}")
+        col3.metric("Average Purchase", f"${avg_spend:,.2f}")
+
+        st.divider()
+
+        # Duplicate charge detector
+        duplicates = filtered_df[
+            filtered_df.duplicated(subset=["date", "merchant", "item", "amount"], keep=False)
+        ]
+        if not duplicates.empty:
+            dup_display = duplicates.copy()
+            dup_display["date"] = dup_display["date"].dt.strftime("%Y-%m-%d")
+            st.warning(
+                f"⚠️ Potential Duplicate Charges Detected ({len(duplicates)} matching rows)! "
+                "Note the ID below if you want to delete a duplicate:"
+            )
+            st.dataframe(dup_display, width="stretch", hide_index=True)
+
+        # Charts
+        chart_col1, chart_col2 = st.columns(2)
+        with chart_col1:
+            st.subheader("Spending by Category")
+            if not filtered_df.empty:
+                by_category = (
+                    filtered_df.groupby("category")["amount"]
+                    .sum()
+                    .sort_values(ascending=False)
+                )
+                st.bar_chart(by_category)
+            else:
+                st.info("No transactions match your current filters.")
+
+        with chart_col2:
+            st.subheader("Daily Spending Trend")
+            if not filtered_df.empty:
+                by_date = filtered_df.groupby("date")["amount"].sum().sort_index()
+                st.line_chart(by_date)
+            else:
+                st.info("No transactions match your current filters.")
+
+        # Full transaction table + delete by ID
+        st.subheader("All Transactions")
+        display_df = filtered_df.sort_values(["date", "id"], ascending=[False, False]).copy()
+        display_df["date"] = display_df["date"].dt.strftime("%Y-%m-%d")
+        st.dataframe(display_df, width="stretch", hide_index=True)
+
+        with st.expander("🗑️ Delete a Transaction"):
+            tx_ids = display_df["id"].tolist()
+            if tx_ids:
+                del_col1, del_col2 = st.columns([3, 1])
+                tx_to_delete = del_col1.selectbox(
+                    "Select Transaction ID to delete",
+                    options=tx_ids,
+                    format_func=lambda i: (
+                        f"ID #{i} — "
+                        f"{display_df.loc[display_df['id'] == i, 'date'].values[0]} | "
+                        f"{display_df.loc[display_df['id'] == i, 'merchant'].values[0]} — "
+                        f"{display_df.loc[display_df['id'] == i, 'item'].values[0]} "
+                        f"(${display_df.loc[display_df['id'] == i, 'amount'].values[0]:.2f})"
+                    ),
+                )
+                if del_col2.button("Delete", type="primary", width="stretch"):
+                    db.delete_transaction(tx_to_delete)
+                    st.success(f"Deleted transaction #{tx_to_delete}.")
+                    st.rerun()
+
+# ---------------- TAB 2: AI RECEIPT SCANNER ----------------
+with tab_scanner:
+    st.subheader("Upload a Receipt Photo to Extract Expenses Automatically")
+    st.write(
+        "Gemini Vision reads your receipt into strict **Pydantic JSON**, verifies the math, "
+        "and lets you review or edit any item before saving it to your database."
+    )
+
+    upload_col, sample_col = st.columns([3, 1])
+    uploaded_img = upload_col.file_uploader(
+        "Upload a receipt image (JPG, PNG, WEBP)",
+        type=["jpg", "jpeg", "png", "webp"],
+    )
+    use_sample = sample_col.button("🧪 Load Sample Receipt", width="stretch")
+
+    # Determine which image bytes to display and scan
+    if uploaded_img is not None:
+        st.session_state["active_receipt_bytes"] = uploaded_img.getvalue()
+        st.session_state["active_receipt_mime"] = uploaded_img.type or "image/jpeg"
+        st.session_state["active_receipt_name"] = uploaded_img.name
+    elif use_sample and SAMPLE_RECEIPT_PATH.exists():
+        st.session_state["active_receipt_bytes"] = SAMPLE_RECEIPT_PATH.read_bytes()
+        st.session_state["active_receipt_mime"] = "image/png"
+        st.session_state["active_receipt_name"] = "sample_receipt.png"
+        st.session_state.pop("parsed_receipt", None)
+        st.session_state.pop("math_warning", None)
+
+    if "active_receipt_bytes" in st.session_state:
+        img_col, extract_col = st.columns([1, 1.4])
+
+        with img_col:
+            st.image(
+                st.session_state["active_receipt_bytes"],
+                caption=st.session_state.get("active_receipt_name", "Receipt"),
+                width="stretch",
+            )
+            if st.button("✨ Extract Receipt with Gemini Vision", type="primary", width="stretch"):
+                with st.spinner("Reading receipt with Gemini Vision AI..."):
+                    try:
+                        import receipt_parser
+
+                        parsed, math_warning = receipt_parser.parse_receipt_image(
+                            st.session_state["active_receipt_bytes"],
+                            mime_type=st.session_state["active_receipt_mime"],
+                        )
+                        st.session_state["parsed_receipt"] = parsed
+                        st.session_state["math_warning"] = math_warning
+                    except Exception as exc:
+                        st.error(f"Extraction failed: {exc}")
+
+        with extract_col:
+            if "parsed_receipt" in st.session_state:
+                parsed = st.session_state["parsed_receipt"]
+                math_warning = st.session_state.get("math_warning")
+
+                st.success(
+                    f"Extracted **{len(parsed.items)} items** | "
+                    f"Confidence: **{parsed.confidence.upper()}** | "
+                    f"Receipt Total: **${parsed.total:,.2f}**"
+                )
+                if math_warning:
+                    st.warning(f"⚠️ {math_warning}")
+                if parsed.notes:
+                    st.info(f"AI Notes: {parsed.notes}")
+
+                # Human-in-the-loop editable fields
+                meta_col1, meta_col2 = st.columns(2)
+                edited_merchant = meta_col1.text_input("Merchant", value=parsed.merchant)
+                edited_date = meta_col2.text_input("Date (YYYY-MM-DD)", value=parsed.date)
+
+                items_df = pd.DataFrame(
+                    [
+                        {"item": it.item, "amount": float(it.amount), "category": it.category}
+                        for it in parsed.items
+                    ]
+                )
+                st.caption("Review or fix any row below before saving:")
+                edited_df = st.data_editor(
+                    items_df,
+                    num_rows="dynamic",
+                    width="stretch",
+                    column_config={
+                        "item": st.column_config.TextColumn("Item", required=True),
+                        "amount": st.column_config.NumberColumn(
+                            "Amount ($)", min_value=0.0, step=0.01, format="$%.2f", required=True
+                        ),
+                        "category": st.column_config.SelectboxColumn(
+                            "Category", options=DEFAULT_CATEGORIES, required=True
+                        ),
+                    },
+                )
+
+                include_tax = False
+                if parsed.tax > 0:
+                    include_tax = st.checkbox(
+                        f"Also save Sales Tax (${parsed.tax:.2f}) as a separate row",
+                        value=False,
+                    )
+
+                if st.button("💾 Save Reviewed Items to Database", type="primary", width="stretch"):
+                    saved_count = 0
+                    for _, row in edited_df.dropna(subset=["item", "amount"]).iterrows():
+                        db.add_transaction(
+                            date=edited_date.strip(),
+                            merchant=edited_merchant.strip(),
+                            item=str(row["item"]).strip(),
+                            amount=float(row["amount"]),
+                            category=str(row["category"]).strip(),
+                            source="receipt_ai",
+                        )
+                        saved_count += 1
+
+                    if include_tax and parsed.tax > 0:
+                        db.add_transaction(
+                            date=edited_date.strip(),
+                            merchant=edited_merchant.strip(),
+                            item="Sales Tax",
+                            amount=float(parsed.tax),
+                            category="Other",
+                            source="receipt_ai",
+                        )
+                        saved_count += 1
+
+                    st.session_state.pop("parsed_receipt", None)
+                    st.session_state.pop("math_warning", None)
+                    st.success(f"Saved {saved_count} receipt items to SQLite! Check the Dashboard tab.")
+                    st.rerun()
+            else:
+                st.info("Click **✨ Extract Receipt with Gemini Vision** on the left to scan this receipt.")
     else:
-        st.info("No transactions match your current filters.")
-
-# 9. FULL TRANSACTION TABLE + DELETE BY ID
-st.subheader("All Transactions")
-display_df = filtered_df.sort_values(["date", "id"], ascending=[False, False]).copy()
-display_df["date"] = display_df["date"].dt.strftime("%Y-%m-%d")
-st.dataframe(display_df, width="stretch", hide_index=True)
-
-with st.expander("🗑️ Delete a Transaction"):
-    tx_ids = display_df["id"].tolist()
-    if tx_ids:
-        del_col1, del_col2 = st.columns([3, 1])
-        tx_to_delete = del_col1.selectbox(
-            "Select Transaction ID to delete",
-            options=tx_ids,
-            format_func=lambda i: (
-                f"ID #{i} — "
-                f"{display_df.loc[display_df['id'] == i, 'date'].values[0]} | "
-                f"{display_df.loc[display_df['id'] == i, 'merchant'].values[0]} — "
-                f"{display_df.loc[display_df['id'] == i, 'item'].values[0]} "
-                f"(${display_df.loc[display_df['id'] == i, 'amount'].values[0]:.2f})"
-            ),
-        )
-        if del_col2.button("Delete", type="primary", width="stretch"):
-            db.delete_transaction(tx_to_delete)
-            st.success(f"Deleted transaction #{tx_to_delete}.")
-            st.rerun()
+        st.info("Upload a receipt photo above—or click **🧪 Load Sample Receipt** to try it right now!")
