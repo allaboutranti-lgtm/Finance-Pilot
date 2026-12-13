@@ -1,0 +1,16 @@
+date,merchant,item,amount,category
+2026-10-01,Trader Joe's,Organic Milk 1 Gal,5.49,Groceries
+2026-10-01,Trader Joe's,Sourdough Bread,4.29,Groceries
+2026-10-02,Blue Bottle Coffee,Iced Latte,6.25,Dining
+2026-10-03,Netflix,Monthly Subscription,15.99,Subscriptions
+2026-10-03,Netflix,Monthly Subscription,15.99,Subscriptions
+2026-10-05,Uber,Ride to Downtown,18.40,Transport
+2026-10-07,Whole Foods,Avocados 4-pack,6.99,Groceries
+2026-10-07,Whole Foods,Chicken Breast 2lb,13.50,Groceries
+2026-10-10,City Electric,Monthly Power Bill,94.20,Utilities
+2026-10-12,Blue Bottle Coffee,Cold Brew,5.75,Dining
+2026-10-14,Spotify,Premium Plan,11.99,Subscriptions
+2026-10-18,Trader Joe's,Organic Milk 1 Gal,6.49,Groceries
+2026-10-20,Chipotle,Chicken Burrito Bowl,13.85,Dining
+2026-10-24,Shell Gas,Fuel 10 gal,38.50,Transport
+2026-10-28,Amazon,USB-C Charger,24.99,Shopping
