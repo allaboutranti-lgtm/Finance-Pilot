@@ -1,0 +1,137 @@
+"""
+db.py — SQLite Database Layer for Finance Pilot (v0.2a)
+
+Concepts you will learn here:
+1. Separating data logic (db.py) from UI logic (app.py)
+2. Creating a relational SQL table (CREATE TABLE)
+3. CRUD operations: Create (INSERT), Read (SELECT), Delete (DELETE)
+4. Parameterized SQL queries (?, ?, ?) to prevent SQL injection bugs
+"""
+
+from pathlib import Path
+import sqlite3
+import pandas as pd
+
+# Store the SQLite database file right inside our project folder
+# (Remember: *.db is in .gitignore so your personal data never goes to GitHub!)
+DB_PATH = Path(__file__).parent / "finance_pilot.db"
+
+
+def get_connection() -> sqlite3.Connection:
+    """Open a connection to our local SQLite database file."""
+    return sqlite3.connect(DB_PATH)
+
+
+def init_db() -> None:
+    """Create the transactions table if it does not exist yet."""
+    with get_connection() as conn:
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS transactions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                date TEXT NOT NULL,
+                merchant TEXT NOT NULL,
+                item TEXT NOT NULL,
+                amount REAL NOT NULL,
+                category TEXT NOT NULL,
+                source TEXT NOT NULL DEFAULT 'manual',
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+            """
+        )
+
+
+def seed_sample_data_if_empty(csv_path: Path) -> int:
+    """Load sample_expenses.csv once if the database is brand new (0 rows)."""
+    with get_connection() as conn:
+        row_count = conn.execute("SELECT COUNT(*) FROM transactions").fetchone()[0]
+        if row_count > 0 or not csv_path.exists():
+            return 0
+
+        df = pd.read_csv(csv_path)
+        rows = [
+            (
+                str(r["date"]),
+                str(r["merchant"]),
+                str(r["item"]),
+                float(r["amount"]),
+                str(r["category"]),
+                "sample",
+            )
+            for _, r in df.iterrows()
+        ]
+        conn.executemany(
+            """
+            INSERT INTO transactions (date, merchant, item, amount, category, source)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            rows,
+        )
+        return len(rows)
+
+
+def get_all_transactions() -> pd.DataFrame:
+    """Read all saved transactions from SQLite into a pandas DataFrame."""
+    with get_connection() as conn:
+        return pd.read_sql_query(
+            """
+            SELECT id, date, merchant, item, amount, category, source
+            FROM transactions
+            ORDER BY date DESC, id DESC
+            """,
+            conn,
+        )
+
+
+def add_transaction(
+    date: str,
+    merchant: str,
+    item: str,
+    amount: float,
+    category: str,
+    source: str = "manual",
+) -> None:
+    """Insert a single new expense into the database."""
+    with get_connection() as conn:
+        conn.execute(
+            """
+            INSERT INTO transactions (date, merchant, item, amount, category, source)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (date, merchant.strip(), item.strip(), float(amount), category.strip(), source),
+        )
+
+
+def import_csv_dataframe(df: pd.DataFrame) -> int:
+    """Bulk-insert rows from an uploaded CSV DataFrame into SQLite."""
+    required = {"date", "merchant", "item", "amount", "category"}
+    missing = required - set(df.columns)
+    if missing:
+        raise ValueError(f"CSV is missing required columns: {', '.join(sorted(missing))}")
+
+    rows = [
+        (
+            str(r["date"]),
+            str(r["merchant"]).strip(),
+            str(r["item"]).strip(),
+            float(r["amount"]),
+            str(r["category"]).strip(),
+            "csv",
+        )
+        for _, r in df.iterrows()
+    ]
+    with get_connection() as conn:
+        conn.executemany(
+            """
+            INSERT INTO transactions (date, merchant, item, amount, category, source)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            rows,
+        )
+    return len(rows)
+
+
+def delete_transaction(tx_id: int) -> None:
+    """Delete a transaction by its unique ID."""
+    with get_connection() as conn:
+        conn.execute("DELETE FROM transactions WHERE id = ?", (int(tx_id),))
