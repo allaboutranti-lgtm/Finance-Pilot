@@ -1,0 +1,131 @@
+date,merchant,item,amount,category
+2026-07-02,City Electric Co,Monthly Electricity Bill,90.74,Utilities
+2026-07-03,Comcast Xfinity,Home Fiber Internet Bill,74.99,Utilities
+2026-07-03,Trader Joe's,Organic Milk 1 Gal,5.29,Groceries
+2026-07-03,Trader Joe's,Weekly Produce and Staples,41.9,Groceries
+2026-07-04,Netflix,Monthly Streaming Subscription,15.99,Subscriptions
+2026-07-05,Spotify,Premium Music Plan,11.99,Subscriptions
+2026-07-05,Blue Bottle Coffee,Iced Oat Latte,6.72,Dining
+2026-07-06,Planet Fitness,Monthly Gym Membership,24.99,Health
+2026-07-08,Shell Gas,Unleaded Fuel 10 gal,45.27,Transport
+2026-07-09,Blue Bottle Coffee,Iced Oat Latte,6.45,Dining
+2026-07-10,Trader Joe's,Organic Milk 1 Gal,5.29,Groceries
+2026-07-10,Trader Joe's,Weekly Produce and Staples,49.45,Groceries
+2026-07-14,Chipotle,Chicken Burrito Bowl,15.64,Dining
+2026-07-15,Amazon.com,Household Supplies,43.39,Shopping
+2026-07-17,Trader Joe's,Organic Milk 1 Gal,5.29,Groceries
+2026-07-17,Trader Joe's,Weekly Produce and Staples,46.55,Groceries
+2026-07-19,Blue Bottle Coffee,Iced Oat Latte,5.66,Dining
+2026-07-21,Shell Gas,Unleaded Fuel 10 gal,42.44,Transport
+2026-07-22,AMC Theatres,Movie Tickets,30.43,Entertainment
+2026-07-23,Blue Bottle Coffee,Iced Oat Latte,6.06,Dining
+2026-07-24,Trader Joe's,Organic Milk 1 Gal,5.29,Groceries
+2026-07-24,Trader Joe's,Weekly Produce and Staples,35.7,Groceries
+2026-07-27,Blue Bottle Coffee,Iced Oat Latte,5.96,Dining
+2026-08-02,City Electric Co,Monthly Electricity Bill,88.77,Utilities
+2026-08-03,Comcast Xfinity,Home Fiber Internet Bill,74.99,Utilities
+2026-08-03,Trader Joe's,Organic Milk 1 Gal,5.55,Groceries
+2026-08-03,Trader Joe's,Weekly Produce and Staples,43.98,Groceries
+2026-08-04,Netflix,Monthly Streaming Subscription,15.99,Subscriptions
+2026-08-05,Spotify,Premium Music Plan,11.99,Subscriptions
+2026-08-05,Blue Bottle Coffee,Iced Oat Latte,6.45,Dining
+2026-08-06,Planet Fitness,Monthly Gym Membership,24.99,Health
+2026-08-08,Shell Gas,Unleaded Fuel 10 gal,40.67,Transport
+2026-08-09,Blue Bottle Coffee,Iced Oat Latte,5.94,Dining
+2026-08-10,Trader Joe's,Organic Milk 1 Gal,5.55,Groceries
+2026-08-10,Trader Joe's,Weekly Produce and Staples,35.15,Groceries
+2026-08-14,Chipotle,Chicken Burrito Bowl,16.38,Dining
+2026-08-15,Amazon.com,Household Supplies,26.01,Shopping
+2026-08-17,Trader Joe's,Organic Milk 1 Gal,5.55,Groceries
+2026-08-17,Trader Joe's,Weekly Produce and Staples,48.9,Groceries
+2026-08-19,Blue Bottle Coffee,Iced Oat Latte,6.62,Dining
+2026-08-19,Jiffy Lube,Emergency Brake & Tire Repair,285.0,Transport
+2026-08-21,Shell Gas,Unleaded Fuel 10 gal,36.44,Transport
+2026-08-22,AMC Theatres,Movie Tickets,32.83,Entertainment
+2026-08-23,Blue Bottle Coffee,Iced Oat Latte,6.47,Dining
+2026-08-24,Trader Joe's,Organic Milk 1 Gal,5.55,Groceries
+2026-08-24,Trader Joe's,Weekly Produce and Staples,45.37,Groceries
+2026-08-27,Blue Bottle Coffee,Iced Oat Latte,5.74,Dining
+2026-09-02,City Electric Co,Monthly Electricity Bill,97.45,Utilities
+2026-09-03,Comcast Xfinity,Home Fiber Internet Bill,74.99,Utilities
+2026-09-03,Trader Joe's,Organic Milk 1 Gal,5.81,Groceries
+2026-09-03,Trader Joe's,Weekly Produce and Staples,51.42,Groceries
+2026-09-04,Netflix,Monthly Streaming Subscription,15.99,Subscriptions
+2026-09-05,Spotify,Premium Music Plan,11.99,Subscriptions
+2026-09-05,Blue Bottle Coffee,Iced Oat Latte,5.74,Dining
+2026-09-06,Planet Fitness,Monthly Gym Membership,24.99,Health
+2026-09-08,Shell Gas,Unleaded Fuel 10 gal,44.33,Transport
+2026-09-09,Blue Bottle Coffee,Iced Oat Latte,5.66,Dining
+2026-09-10,Trader Joe's,Organic Milk 1 Gal,5.81,Groceries
+2026-09-10,Trader Joe's,Weekly Produce and Staples,39.86,Groceries
+2026-09-14,Chipotle,Chicken Burrito Bowl,14.4,Dining
+2026-09-15,Amazon.com,Household Supplies,30.12,Shopping
+2026-09-17,Trader Joe's,Organic Milk 1 Gal,5.81,Groceries
+2026-09-17,Trader Joe's,Weekly Produce and Staples,40.67,Groceries
+2026-09-19,Blue Bottle Coffee,Iced Oat Latte,5.78,Dining
+2026-09-21,Shell Gas,Unleaded Fuel 10 gal,43.0,Transport
+2026-09-22,AMC Theatres,Movie Tickets,34.32,Entertainment
+2026-09-23,Blue Bottle Coffee,Iced Oat Latte,6.34,Dining
+2026-09-24,Trader Joe's,Organic Milk 1 Gal,5.81,Groceries
+2026-09-24,Trader Joe's,Weekly Produce and Staples,42.45,Groceries
+2026-09-27,Blue Bottle Coffee,Iced Oat Latte,6.05,Dining
+2026-10-02,City Electric Co,Monthly Electricity Bill,101.55,Utilities
+2026-10-03,Comcast Xfinity,Home Fiber Internet Bill,74.99,Utilities
+2026-10-03,Trader Joe's,Organic Milk 1 Gal,6.07,Groceries
+2026-10-03,Trader Joe's,Weekly Produce and Staples,40.97,Groceries
+2026-10-04,Netflix,Monthly Streaming Subscription,15.99,Subscriptions
+2026-10-05,Spotify,Premium Music Plan,11.99,Subscriptions
+2026-10-05,Blue Bottle Coffee,Iced Oat Latte,5.75,Dining
+2026-10-06,Planet Fitness,Monthly Gym Membership,24.99,Health
+2026-10-08,Shell Gas,Unleaded Fuel 10 gal,40.59,Transport
+2026-10-09,Blue Bottle Coffee,Iced Oat Latte,5.51,Dining
+2026-10-10,Trader Joe's,Organic Milk 1 Gal,6.07,Groceries
+2026-10-10,Trader Joe's,Weekly Produce and Staples,39.19,Groceries
+2026-10-14,Chipotle,Chicken Burrito Bowl,15.65,Dining
+2026-10-15,Amazon.com,Household Supplies,25.63,Shopping
+2026-10-17,Trader Joe's,Organic Milk 1 Gal,6.07,Groceries
+2026-10-17,Trader Joe's,Weekly Produce and Staples,46.28,Groceries
+2026-10-19,Blue Bottle Coffee,Iced Oat Latte,6.33,Dining
+2026-10-21,Shell Gas,Unleaded Fuel 10 gal,41.69,Transport
+2026-10-22,AMC Theatres,Movie Tickets,27.15,Entertainment
+2026-10-23,Blue Bottle Coffee,Iced Oat Latte,6.38,Dining
+2026-10-24,Trader Joe's,Organic Milk 1 Gal,6.07,Groceries
+2026-10-24,Trader Joe's,Weekly Produce and Staples,36.52,Groceries
+2026-10-26,Whole Foods Market,Holiday Party Catering Haul,189.5,Groceries
+2026-10-27,Blue Bottle Coffee,Iced Oat Latte,6.48,Dining
+2026-11-02,City Electric Co,Monthly Electricity Bill,103.68,Utilities
+2026-11-03,Comcast Xfinity,Home Fiber Internet Bill,74.99,Utilities
+2026-11-03,Trader Joe's,Organic Milk 1 Gal,6.33,Groceries
+2026-11-03,Trader Joe's,Weekly Produce and Staples,42.48,Groceries
+2026-11-04,Netflix,Monthly Streaming Subscription,15.99,Subscriptions
+2026-11-05,Spotify,Premium Music Plan,11.99,Subscriptions
+2026-11-05,Blue Bottle Coffee,Iced Oat Latte,6.19,Dining
+2026-11-06,Planet Fitness,Monthly Gym Membership,24.99,Health
+2026-11-08,Shell Gas,Unleaded Fuel 10 gal,40.09,Transport
+2026-11-09,Blue Bottle Coffee,Iced Oat Latte,6.2,Dining
+2026-11-10,Trader Joe's,Organic Milk 1 Gal,6.33,Groceries
+2026-11-10,Trader Joe's,Weekly Produce and Staples,44.17,Groceries
+2026-11-14,Chipotle,Chicken Burrito Bowl,13.72,Dining
+2026-11-15,Amazon.com,Household Supplies,28.08,Shopping
+2026-11-17,Trader Joe's,Organic Milk 1 Gal,6.33,Groceries
+2026-11-17,Trader Joe's,Weekly Produce and Staples,47.77,Groceries
+2026-11-19,Blue Bottle Coffee,Iced Oat Latte,5.54,Dining
+2026-11-21,Shell Gas,Unleaded Fuel 10 gal,44.53,Transport
+2026-11-22,AMC Theatres,Movie Tickets,26.58,Entertainment
+2026-11-23,Blue Bottle Coffee,Iced Oat Latte,6.05,Dining
+2026-11-24,Trader Joe's,Organic Milk 1 Gal,6.33,Groceries
+2026-11-24,Trader Joe's,Weekly Produce and Staples,45.42,Groceries
+2026-11-27,Blue Bottle Coffee,Iced Oat Latte,5.77,Dining
+2026-11-28,Best Buy,Noise Cancelling Headphones,249.99,Shopping
+2026-12-02,City Electric Co,Monthly Electricity Bill,103.31,Utilities
+2026-12-03,Comcast Xfinity,Home Fiber Internet Bill,74.99,Utilities
+2026-12-03,Trader Joe's,Organic Milk 1 Gal,6.59,Groceries
+2026-12-03,Trader Joe's,Weekly Produce and Staples,39.28,Groceries
+2026-12-04,Netflix,Monthly Streaming Subscription,15.99,Subscriptions
+2026-12-05,Spotify,Premium Music Plan,11.99,Subscriptions
+2026-12-05,Blue Bottle Coffee,Iced Oat Latte,6.2,Dining
+2026-12-06,Planet Fitness,Monthly Gym Membership,24.99,Health
+2026-12-08,Shell Gas,Unleaded Fuel 10 gal,42.64,Transport
+2026-12-09,Blue Bottle Coffee,Iced Oat Latte,6.48,Dining
+2026-12-10,Trader Joe's,Organic Milk 1 Gal,6.59,Groceries
+2026-12-10,Trader Joe's,Weekly Produce and Staples,45.91,Groceries

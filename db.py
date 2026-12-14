@@ -150,6 +150,43 @@ def delete_transaction(tx_id: int) -> None:
         conn.execute("DELETE FROM transactions WHERE id = ?", (int(tx_id),))
 
 
+def has_source(source_name: str) -> bool:
+    """Check whether any transactions with the given source are already loaded."""
+    with get_connection() as conn:
+        count = conn.execute(
+            "SELECT COUNT(*) FROM transactions WHERE source = ?",
+            (source_name,),
+        ).fetchone()[0]
+        return count > 0
+
+
+def load_demo_history(csv_path: Path) -> int:
+    """Load 6-month sample_history.csv once (idempotent via source='demo_history')."""
+    if has_source("demo_history") or not csv_path.exists():
+        return 0
+    df = pd.read_csv(csv_path)
+    rows = [
+        (
+            str(r["date"]),
+            str(r["merchant"]).strip(),
+            str(r["item"]).strip(),
+            float(r["amount"]),
+            str(r["category"]).strip(),
+            "demo_history",
+        )
+        for _, r in df.iterrows()
+    ]
+    with get_connection() as conn:
+        conn.executemany(
+            """
+            INSERT INTO transactions (date, merchant, item, amount, category, source)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            rows,
+        )
+    return len(rows)
+
+
 def log_model_run(
     model_name: str,
     accuracy: float,

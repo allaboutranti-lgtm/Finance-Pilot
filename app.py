@@ -1,12 +1,13 @@
 """
-Finance Pilot v0.3 — SQLite + Gemini Vision AI + Local ML Auto-Categorizer!
+Finance Pilot v0.4 — SQLite + Gemini Vision + Local ML Categorizer + Anomalies & Forecasting!
 
-What's new in v0.3:
-- New Tab 3: Local scikit-learn ML Auto-Categorizer (TF-IDF + scaled amount + LogisticRegression)
-- Train / Retrain button combining starter seed data + your real SQLite transactions
-- Honest 80/20 stratified evaluation: Accuracy, Macro-F1, per-category report, Confusion Matrix
-- Explainability view: see the exact words the model learned for each category
-- Sidebar "Auto (ML Predict)" option to automatically categorize new expenses locally
+What's new in v0.4:
+- New Tab 4: Anomalies & Forecast (Phase 4 ML)
+  - Price-Inflation Tracker: catches items jumping in price at the same store (e.g., Organic Milk)
+  - Unsupervised Isolation Forest: flags out-of-pattern spending spikes with sensitivity slider
+  - Time-Series Spending Forecaster: Gradient Boosting with strict chronological train/test split
+    (zero data leakage!), Naive Baseline MAE comparison, and 4-week ahead projections
+  - Optional 1-click "Load 6-Month Demo History" to try time-series ML immediately
 """
 
 from datetime import date
@@ -32,15 +33,16 @@ AUTO_CATEGORY_OPTION = "✨ Auto (ML Predict)"
 
 # 1. PAGE & DATABASE SETUP
 st.set_page_config(page_title="Finance Pilot", page_icon="🧾", layout="wide")
-st.title("🧾 Finance Pilot — Personal Finance Intelligence (v0.3)")
+st.title("🧾 Finance Pilot — Personal Finance Intelligence (v0.4)")
 st.caption(
-    "Powered by SQLite + Gemini Vision AI + Local scikit-learn ML — "
-    "scan receipts, auto-categorize expenses, and track spending."
+    "SQLite + Gemini Vision AI + scikit-learn Categorizer + Isolation Forest Anomalies + "
+    "Time-Series Spend Forecasting."
 )
 
 DATA_DIR = Path(__file__).parent / "data"
 SAMPLE_DATA_PATH = DATA_DIR / "sample_expenses.csv"
 SAMPLE_RECEIPT_PATH = DATA_DIR / "sample_receipt.png"
+SAMPLE_HISTORY_PATH = DATA_DIR / "sample_history.csv"
 
 db.init_db()
 db.seed_sample_data_if_empty(SAMPLE_DATA_PATH)
@@ -121,8 +123,13 @@ selected_categories = st.sidebar.multiselect(
 search_query = st.sidebar.text_input("Search merchant or item", placeholder="e.g., Milk, Netflix")
 
 # 6. MAIN TABS
-tab_dashboard, tab_scanner, tab_ml = st.tabs(
-    ["📊 Dashboard", "📸 Scan Receipt (AI Vision)", "🤖 ML Categorizer (scikit-learn)"]
+tab_dashboard, tab_scanner, tab_ml, tab_forecast = st.tabs(
+    [
+        "📊 Dashboard",
+        "📸 Scan Receipt (AI Vision)",
+        "🤖 ML Categorizer",
+        "📈 Anomalies & Forecast",
+    ]
 )
 
 # ---------------- TAB 1: DASHBOARD ----------------
@@ -380,7 +387,6 @@ with tab_ml:
 
     st.divider()
 
-    # Live Prediction Playground
     st.subheader("🧪 Test Your Local Model Live")
     with st.form("ml_predict_form"):
         p_col1, p_col2, p_col3 = st.columns([2, 2, 1])
@@ -403,7 +409,6 @@ with tab_ml:
             ).set_index("Category")
             res_col2.bar_chart(prob_df)
 
-    # Model Evaluation Metrics & Explainability
     if saved_metrics:
         st.divider()
         st.subheader("📈 Honest Model Evaluation (Unseen 20% Test Split)")
@@ -443,3 +448,97 @@ with tab_ml:
         if not runs_df.empty:
             with st.expander("🗂️ Training Run History (logged in SQLite `model_runs`)"):
                 st.dataframe(runs_df, width="stretch", hide_index=True)
+
+# ---------------- TAB 4: ANOMALIES & TIME-SERIES FORECASTING ----------------
+with tab_forecast:
+    from ml import anomalies, forecaster
+
+    st.subheader("🚨 1. Unsupervised Anomaly & Price-Spike Detection")
+    st.write(
+        "Combines **item-level price tracking** (catching silent grocery inflation) with "
+        "**Isolation Forest** (unsupervised ML that flags unusual spending spikes without needing labeled fraud data)."
+    )
+
+    if not db.has_source("demo_history") and SAMPLE_HISTORY_PATH.exists():
+        demo_col1, demo_col2 = st.columns([2.5, 1])
+        demo_col1.info(
+            "Tip: Time-series forecasting & Isolation Forest shine with multi-month history. "
+            "Load our 6-month realistic demo history (Jul–Dec 2026) to see them in full action!"
+        )
+        if demo_col2.button("📅 Load 6-Month Demo History", type="primary", width="stretch"):
+            added = db.load_demo_history(SAMPLE_HISTORY_PATH)
+            st.success(f"Loaded {added} historical transactions into SQLite!")
+            st.rerun()
+
+    raw_df = db.get_all_transactions()
+
+    # 1A. Price-Spike Alerts
+    price_spikes = anomalies.detect_price_spikes(raw_df, min_pct_increase=10.0)
+    st.markdown("**📈 Item Price-Inflation Alerts (Same Store, Same Item ≥ +10%)**")
+    if not price_spikes.empty:
+        st.warning(f"Detected {len(price_spikes)} item(s) whose latest price jumped above historical average!")
+        st.dataframe(price_spikes, width="stretch", hide_index=True)
+    else:
+        st.success("No item price spikes detected yet.")
+
+    # 1B. Isolation Forest Spending Anomalies (with interactive Sensitivity slider!)
+    st.markdown("**🌲 Isolation Forest Unusual Spending Detector**")
+    sensitivity = st.slider(
+        "Anomaly Sensitivity (contamination % — lower = stricter, higher = catches more outliers)",
+        min_value=2,
+        max_value=15,
+        value=5,
+        step=1,
+        format="%d%%",
+    )
+    flagged_anomalies = anomalies.detect_spending_anomalies(
+        raw_df,
+        contamination=sensitivity / 100.0,
+    )
+    if not flagged_anomalies.empty:
+        st.error(f"Flagged {len(flagged_anomalies)} unusual transaction(s) for review:")
+        st.dataframe(flagged_anomalies, width="stretch", hide_index=True)
+    else:
+        st.success("No unusual spending spikes flagged at this sensitivity level.")
+
+    st.divider()
+
+    # 2. Time-Series Spend Forecasting
+    st.subheader("🔮 2. Time-Series Spending Forecaster (Zero Data Leakage)")
+    st.write(
+        "Uses a **Gradient Boosted Regressor** with lag (`t-1`, `t-2`, `t-4`) and shifted rolling features, "
+        "evaluated on a strict **chronological train/test split** and benchmarked against a simple rolling baseline."
+    )
+
+    fcst = forecaster.forecast_spending(raw_df, horizon_weeks=4)
+    if not fcst["ready"]:
+        st.warning(fcst["message"])
+        st.caption("Click **📅 Load 6-Month Demo History** above (or import a multi-month CSV) to unlock forecasting.")
+    else:
+        f1, f2, f3, f4 = st.columns(4)
+        f1.metric(
+            "Projected Next 30 Days",
+            f"${fcst['projected_30d']:,.2f}",
+            f"± ${fcst['band_30d']:,.2f}",
+        )
+        delta_vs_base = fcst["baseline_mae"] - fcst["ml_mae"]
+        f2.metric(
+            "ML Weekly Error (MAE)",
+            f"${fcst['ml_mae']:,.2f}",
+            f"${delta_vs_base:,.2f} better than baseline" if delta_vs_base >= 0 else f"${-delta_vs_base:,.2f} worse",
+        )
+        f3.metric("Naive Baseline MAE", f"${fcst['baseline_mae']:,.2f}")
+        f4.metric("Chronological Split", f"{fcst['train_weeks']}w train / {fcst['test_weeks']}w test")
+
+        f_col1, f_col2 = st.columns(2)
+        with f_col1:
+            st.markdown("**Backtest on Unseen Future Weeks (Actual vs. Predicted)**")
+            bt = fcst["backtest_df"].set_index("week_start")
+            st.line_chart(bt[["actual_spend", "ml_predicted", "baseline_predicted"]])
+
+        with f_col2:
+            st.markdown("**Next 4 Weeks Forecast (with ± Error Band)**")
+            st.dataframe(fcst["forecast_df"], width="stretch", hide_index=True)
+
+        st.markdown("**Projected Next-30-Day Spend by Category**")
+        st.dataframe(fcst["category_forecast"], width="stretch", hide_index=True)
