@@ -1,0 +1,24 @@
+services:
+  finance-pilot-ui:
+    build: .
+    container_name: finance-pilot-ui
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+    command: streamlit run app.py --server.port=8501 --server.address=0.0.0.0 --server.headless=true
+
+  finance-pilot-api:
+    build: .
+    container_name: finance-pilot-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+    command: uvicorn api.main:app --host 0.0.0.0 --port 8000

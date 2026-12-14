@@ -94,7 +94,8 @@ def _build_pipeline() -> Pipeline:
                 "text",
             ),
             ("amount", numeric_transformer, ["amount"]),
-        ]
+        ],
+        transformer_weights={"text": 2.0, "amount": 0.5},
     )
 
     return Pipeline(

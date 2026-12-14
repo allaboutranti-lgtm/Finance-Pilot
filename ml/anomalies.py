@@ -103,7 +103,7 @@ def detect_spending_anomalies(
     work["category_zscore"] = (work["amount"] - work["cat_mean"]) / work["cat_std"]
     work["ratio_to_cat_avg"] = work["amount"] / work["cat_mean"].clip(lower=0.01)
     work["log_amount"] = np.log1p(work["amount"].clip(lower=0.0))
-    work["day_of_week"] = work["date"].dt.dayofweek
+    work["day_of_week"] = work["date"].dt.day_of_week
     work["is_weekend"] = (work["day_of_week"] >= 5).astype(int)
 
     feature_cols = ["log_amount", "category_zscore", "ratio_to_cat_avg", "day_of_week", "is_weekend"]
