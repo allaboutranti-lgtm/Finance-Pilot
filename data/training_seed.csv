@@ -1,0 +1,136 @@
+merchant,item,amount,category
+Trader Joe's,Organic Whole Milk 1 Gal,5.49,Groceries
+Trader Joe's,Sourdough Bread Loaf,4.29,Groceries
+Trader Joe's,Free Range Eggs Dozen,4.99,Groceries
+Whole Foods Market,Organic Bananas 2lb,2.49,Groceries
+Whole Foods Market,Chicken Breast 2lb,13.50,Groceries
+Whole Foods Market,Avocados 4-pack,6.99,Groceries
+Kroger,Greek Yogurt 32oz,5.79,Groceries
+Kroger,Fresh Spinach 16oz,3.99,Groceries
+Costco Wholesale,Olive Oil 2L Bottle,21.99,Groceries
+Costco Wholesale,Basmati Rice 20lb,19.49,Groceries
+Aldi,Cheddar Cheese Block,3.29,Groceries
+Aldi,Rolled Oats 42oz,3.89,Groceries
+Safeway,Fresh Strawberries 1lb,4.49,Groceries
+Green Valley Market,Almond Milk 64oz,4.29,Groceries
+HEB Grocery,Ground Turkey 1lb,6.49,Groceries
+Blue Bottle Coffee,Iced Oat Latte,6.50,Dining
+Starbucks #4021,Cold Brew Coffee,5.45,Dining
+Starbucks #1182,Caramel Macchiato,6.25,Dining
+Chipotle Mexican Grill,Chicken Burrito Bowl,13.85,Dining
+Sweetgreen,Harvest Salad Bowl,15.95,Dining
+Panera Bread,Broccoli Cheddar Soup,9.49,Dining
+Chick-fil-A,Spicy Chicken Sandwich Meal,11.20,Dining
+Dominos Pizza,Large Pepperoni Pizza,18.99,Dining
+Olive Garden,Dinner Entree and Salad,28.50,Dining
+Local Thai Bistro,Pad Thai Chicken,16.75,Dining
+Dunkin Donuts,Coffee and Bagel,7.30,Dining
+Five Guys,Cheeseburger and Fries,17.40,Dining
+Taco Bell,Combo Box Dinner,10.50,Dining
+Panda Express,Orange Chicken Plate,12.10,Dining
+Cafe Nero,Espresso and Croissant,8.60,Dining
+Uber Trip,Ride to Downtown,18.40,Transport
+Uber Trip,Airport Ride,42.75,Transport
+Lyft Ride,Evening Commute Ride,15.60,Transport
+Shell Oil 5744,Unleaded Fuel 10 gal,38.50,Transport
+Chevron Gas Station,Regular Gasoline 12 gal,46.20,Transport
+ExxonMobil,Gas Fill Up,41.80,Transport
+BP Fuel Station,Diesel Fuel,52.00,Transport
+City Metro Transit,Monthly Subway Pass,65.00,Transport
+Amtrak,Regional Train Ticket,34.00,Transport
+ParkMobile,Downtown Street Parking,7.50,Transport
+EZ-Pass Toll,Highway Bridge Toll,6.00,Transport
+Jiffy Lube,Oil Change Service,79.99,Transport
+Discount Tire,Tire Rotation and Balance,35.00,Transport
+City Bus Pass,Weekly Bus Fare,18.00,Transport
+Airport Garage,Daily Parking Fee,24.00,Transport
+City Electric Co,Monthly Electricity Bill,94.20,Utilities
+ConEdison Power,Electric Service Charge,112.40,Utilities
+City Water Works,Monthly Water and Sewer Bill,48.60,Utilities
+Atmos Energy,Natural Gas Heating Bill,62.30,Utilities
+Comcast Xfinity,Home Fiber Internet Bill,79.99,Utilities
+AT&T Fiber,Monthly Internet Service,65.00,Utilities
+Verizon Wireless,Monthly Mobile Phone Plan,72.50,Utilities
+T-Mobile,Cell Phone Monthly Bill,60.00,Utilities
+Republic Services,Trash and Recycling Service,32.00,Utilities
+Duke Energy,Residential Electric Utility,105.80,Utilities
+Spectrum Internet,High Speed Cable Internet,74.99,Utilities
+Mint Mobile,Phone Plan Renewal,45.00,Utilities
+PG&E Utility,Gas and Electric Bill,128.50,Utilities
+Municipal Water,Quarterly Water Bill,86.00,Utilities
+Google Fiber,Home Broadband Internet,70.00,Utilities
+Netflix,Monthly Streaming Subscription,15.99,Subscriptions
+Spotify,Premium Music Plan,11.99,Subscriptions
+Apple iCloud+,200GB Cloud Storage Plan,2.99,Subscriptions
+Google One,Cloud Storage Subscription,9.99,Subscriptions
+YouTube Premium,Ad-Free Monthly Plan,13.99,Subscriptions
+Amazon Prime,Monthly Membership Fee,14.99,Subscriptions
+ChatGPT Plus,Monthly AI Subscription,20.00,Subscriptions
+GitHub Copilot,Developer Monthly Plan,10.00,Subscriptions
+New York Times,Digital News Subscription,12.00,Subscriptions
+Dropbox Plus,Cloud Backup Subscription,11.99,Subscriptions
+Hulu,Monthly Streaming Plan,17.99,Subscriptions
+Disney+,Streaming Bundle Plan,15.99,Subscriptions
+Audible,Monthly Audiobook Membership,14.95,Subscriptions
+Notion Plus,Workspace Monthly Plan,10.00,Subscriptions
+Adobe Creative Cloud,Photography Monthly Plan,19.99,Subscriptions
+Amazon.com,USB-C Fast Charger,24.99,Shopping
+Amazon.com,Wireless Mouse Ergonomic,34.50,Shopping
+Target,Cotton Bath Towels 2-pack,22.00,Shopping
+Target,Laundry Detergent and Paper Towels,26.40,Shopping
+Walmart,Storage Bins Set of 4,19.98,Shopping
+Best Buy,Bluetooth Headphones,89.99,Shopping
+IKEA,Desk Lamp LED,29.99,Shopping
+Nike Store,Running Shoes Pair,115.00,Shopping
+Uniqlo,Cotton T-Shirt and Jeans,54.80,Shopping
+Home Depot,Extension Cord and Lightbulbs,31.25,Shopping
+Sephora,Facial Moisturizer Cream,38.00,Shopping
+Zara,Winter Jacket,79.90,Shopping
+Apple Store,Phone Protective Case,49.00,Shopping
+TJ Maxx,Kitchen Frying Pan,24.99,Shopping
+Barnes and Noble,Hardcover Nonfiction Book,27.50,Shopping
+CVS Pharmacy,Prescription Medication Copay,15.00,Health
+Walgreens Pharmacy,Ibuprofen and Allergy Relief,18.49,Health
+Quest Diagnostics,Blood Lab Test Copay,35.00,Health
+City Dental Clinic,Routine Dental Cleaning,75.00,Health
+Primary Care Clinic,Doctor Office Visit Copay,30.00,Health
+Planet Fitness,Monthly Gym Membership,24.99,Health
+Equinox Fitness,Gym Monthly Dues,120.00,Health
+GNC Nutrition,Vitamin D3 and Magnesium,29.99,Health
+Optometry Center,Contact Lenses Supply,85.00,Health
+Urgent Care Center,Clinic Visit Copay,50.00,Health
+Rite Aid,First Aid Bandages and Thermometer,21.30,Health
+Physical Therapy,Rehab Session Copay,40.00,Health
+Yoga Studio,Drop-in Yoga Class,22.00,Health
+Kaiser Pharmacy,Asthma Inhaler Refill,25.00,Health
+CVS Health,Sunscreen and Lip Balm,14.75,Health
+AMC Theatres,Two Movie Tickets,32.50,Entertainment
+Regal Cinemas,IMAX Movie Ticket and Popcorn,28.00,Entertainment
+Ticketmaster,Live Concert Tickets,95.00,Entertainment
+Steam Games,PC Video Game Download,39.99,Entertainment
+PlayStation Store,Console Game Purchase,59.99,Entertainment
+Topgolf,Driving Range Bay Hour,54.00,Entertainment
+City Art Museum,General Admission Ticket,20.00,Entertainment
+Bowling Alley,Two Games and Shoe Rental,26.50,Entertainment
+Comedy Club,Weekend Standup Show Ticket,35.00,Entertainment
+Spotify Live,Event Ticket Booking,45.00,Entertainment
+Zoo Botanical Garden,Weekend Admission Pass,24.00,Entertainment
+Escape Room,Group Puzzle Booking,38.00,Entertainment
+Mini Golf Park,18 Holes Admission,16.00,Entertainment
+Nintendo eShop,Switch Digital Game,49.99,Entertainment
+Local Jazz Club,Cover Charge Entry,25.00,Entertainment
+USPS Post Office,Priority Mail Shipping,11.45,Other
+UPS Store,Package Shipping Label,16.80,Other
+FedEx Office,Document Printing and Binding,14.20,Other
+State DMV,Driver License Renewal Fee,36.00,Other
+Bank ATM Fee,Out of Network Withdrawal Fee,3.50,Other
+Red Cross Charity,Monthly Donation,25.00,Other
+City Library,Late Book Return Fine,4.50,Other
+Notary Public,Document Notarization Fee,15.00,Other
+Dry Cleaners,Suit Dry Cleaning,22.00,Other
+Tailor Shop,Pants Hemming Alteration,18.00,Other
+Key Me Kiosk,Spare House Key Copy,6.99,Other
+Petco,Dog Food and Chew Toys,42.00,Other
+Goodwill Donation,Community Contribution,20.00,Other
+Sales Tax Adjustment,Miscellaneous Tax Fee,2.75,Other
+Coin Laundry,Washer and Dryer Load,8.50,Other

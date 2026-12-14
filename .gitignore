@@ -10,5 +10,6 @@ __pycache__/
 # Local databases & temporary files
 *.db
 *.sqlite3
+models/
 .DS_Store
 Thumbs.db

@@ -23,7 +23,7 @@ def get_connection() -> sqlite3.Connection:
 
 
 def init_db() -> None:
-    """Create the transactions table if it does not exist yet."""
+    """Create the transactions and model_runs tables if they do not exist yet."""
     with get_connection() as conn:
         conn.execute(
             """
@@ -36,6 +36,19 @@ def init_db() -> None:
                 category TEXT NOT NULL,
                 source TEXT NOT NULL DEFAULT 'manual',
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+            """
+        )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS model_runs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                model_name TEXT NOT NULL,
+                accuracy REAL NOT NULL,
+                macro_f1 REAL NOT NULL,
+                training_rows INTEGER NOT NULL,
+                test_rows INTEGER NOT NULL,
+                trained_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
             """
         )
@@ -135,3 +148,34 @@ def delete_transaction(tx_id: int) -> None:
     """Delete a transaction by its unique ID."""
     with get_connection() as conn:
         conn.execute("DELETE FROM transactions WHERE id = ?", (int(tx_id),))
+
+
+def log_model_run(
+    model_name: str,
+    accuracy: float,
+    macro_f1: float,
+    training_rows: int,
+    test_rows: int,
+) -> None:
+    """Save metrics for a trained ML model run (lightweight experiment tracking)."""
+    with get_connection() as conn:
+        conn.execute(
+            """
+            INSERT INTO model_runs (model_name, accuracy, macro_f1, training_rows, test_rows)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (model_name, float(accuracy), float(macro_f1), int(training_rows), int(test_rows)),
+        )
+
+
+def get_model_runs() -> pd.DataFrame:
+    """Return all past model training runs, newest first."""
+    with get_connection() as conn:
+        return pd.read_sql_query(
+            """
+            SELECT id, model_name, accuracy, macro_f1, training_rows, test_rows, trained_at
+            FROM model_runs
+            ORDER BY id DESC
+            """,
+            conn,
+        )

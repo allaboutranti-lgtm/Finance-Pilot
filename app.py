@@ -1,11 +1,12 @@
 """
-Finance Pilot v0.2b — SQLite Database + AI Vision Receipt Scanner!
+Finance Pilot v0.3 — SQLite + Gemini Vision AI + Local ML Auto-Categorizer!
 
-What's new in v0.2b:
-- Two tabs: Dashboard + AI Receipt Scanner
-- Upload a receipt photo (or try the built-in sample receipt)
-- Gemini Vision extracts merchant, date, line items, tax, and total as strict Pydantic JSON
-- Human-in-the-loop editable review table before saving rows into SQLite
+What's new in v0.3:
+- New Tab 3: Local scikit-learn ML Auto-Categorizer (TF-IDF + scaled amount + LogisticRegression)
+- Train / Retrain button combining starter seed data + your real SQLite transactions
+- Honest 80/20 stratified evaluation: Accuracy, Macro-F1, per-category report, Confusion Matrix
+- Explainability view: see the exact words the model learned for each category
+- Sidebar "Auto (ML Predict)" option to automatically categorize new expenses locally
 """
 
 from datetime import date
@@ -27,10 +28,15 @@ DEFAULT_CATEGORIES = [
     "Other",
 ]
 
+AUTO_CATEGORY_OPTION = "✨ Auto (ML Predict)"
+
 # 1. PAGE & DATABASE SETUP
 st.set_page_config(page_title="Finance Pilot", page_icon="🧾", layout="wide")
-st.title("🧾 Finance Pilot — Personal Finance Intelligence (v0.2b)")
-st.caption("Powered by SQLite + Gemini Vision AI — scan receipts, track spending, and spot anomalies.")
+st.title("🧾 Finance Pilot — Personal Finance Intelligence (v0.3)")
+st.caption(
+    "Powered by SQLite + Gemini Vision AI + Local scikit-learn ML — "
+    "scan receipts, auto-categorize expenses, and track spending."
+)
 
 DATA_DIR = Path(__file__).parent / "data"
 SAMPLE_DATA_PATH = DATA_DIR / "sample_expenses.csv"
@@ -39,29 +45,50 @@ SAMPLE_RECEIPT_PATH = DATA_DIR / "sample_receipt.png"
 db.init_db()
 db.seed_sample_data_if_empty(SAMPLE_DATA_PATH)
 
-# 2. SIDEBAR: Add New Expense Form
+# 2. SIDEBAR: Add New Expense Form (with optional ML Auto-Predict!)
 st.sidebar.header("1. Add New Expense")
 with st.sidebar.form("add_expense_form", clear_on_submit=True):
     tx_date = st.date_input("Date", value=date.today())
-    merchant = st.text_input("Merchant", placeholder="e.g., Trader Joe's")
-    item = st.text_input("Item", placeholder="e.g., Coffee Beans")
+    merchant = st.text_input("Merchant", placeholder="e.g., Starbucks #4021")
+    item = st.text_input("Item", placeholder="e.g., Iced Latte")
     amount = st.number_input("Amount ($)", min_value=0.01, step=0.50, format="%.2f")
-    category = st.selectbox("Category", options=DEFAULT_CATEGORIES)
+    category_choice = st.selectbox(
+        "Category",
+        options=[AUTO_CATEGORY_OPTION] + DEFAULT_CATEGORIES,
+    )
     submitted = st.form_submit_button("💾 Save Expense", width="stretch")
 
     if submitted:
         if not merchant.strip() or not item.strip():
             st.sidebar.error("Please enter both a Merchant and an Item.")
         else:
+            chosen_category = category_choice
+            ml_note = ""
+            if category_choice == AUTO_CATEGORY_OPTION:
+                from ml import categorizer
+
+                if not categorizer.model_exists():
+                    metrics = categorizer.train_categorizer(db.get_all_transactions())
+                    db.log_model_run(
+                        "categorizer",
+                        metrics["accuracy"],
+                        metrics["macro_f1"],
+                        metrics["train_rows"],
+                        metrics["test_rows"],
+                    )
+                pred_cat, pred_conf, _ = categorizer.predict_category(merchant, item, amount)
+                chosen_category = pred_cat
+                ml_note = f" (ML predicted: {pred_cat} @ {pred_conf * 100:.0f}%)"
+
             db.add_transaction(
                 date=tx_date.strftime("%Y-%m-%d"),
                 merchant=merchant,
                 item=item,
                 amount=amount,
-                category=category,
+                category=chosen_category,
                 source="manual",
             )
-            st.sidebar.success(f"Saved: {merchant} (${amount:.2f})")
+            st.sidebar.success(f"Saved: {merchant} (${amount:.2f}){ml_note}")
             st.rerun()
 
 # 3. SIDEBAR: Import CSV into SQLite
@@ -93,8 +120,10 @@ selected_categories = st.sidebar.multiselect(
 )
 search_query = st.sidebar.text_input("Search merchant or item", placeholder="e.g., Milk, Netflix")
 
-# 6. MAIN TABS: Dashboard vs. AI Receipt Scanner
-tab_dashboard, tab_scanner = st.tabs(["📊 Dashboard", "📸 Scan Receipt (AI Vision)"])
+# 6. MAIN TABS
+tab_dashboard, tab_scanner, tab_ml = st.tabs(
+    ["📊 Dashboard", "📸 Scan Receipt (AI Vision)", "🤖 ML Categorizer (scikit-learn)"]
+)
 
 # ---------------- TAB 1: DASHBOARD ----------------
 with tab_dashboard:
@@ -197,7 +226,6 @@ with tab_scanner:
     )
     use_sample = sample_col.button("🧪 Load Sample Receipt", width="stretch")
 
-    # Determine which image bytes to display and scan
     if uploaded_img is not None:
         st.session_state["active_receipt_bytes"] = uploaded_img.getvalue()
         st.session_state["active_receipt_mime"] = uploaded_img.type or "image/jpeg"
@@ -247,7 +275,6 @@ with tab_scanner:
                 if parsed.notes:
                     st.info(f"AI Notes: {parsed.notes}")
 
-                # Human-in-the-loop editable fields
                 meta_col1, meta_col2 = st.columns(2)
                 edited_merchant = meta_col1.text_input("Merchant", value=parsed.merchant)
                 edited_date = meta_col2.text_input("Date (YYYY-MM-DD)", value=parsed.date)
@@ -313,3 +340,106 @@ with tab_scanner:
                 st.info("Click **✨ Extract Receipt with Gemini Vision** on the left to scan this receipt.")
     else:
         st.info("Upload a receipt photo above—or click **🧪 Load Sample Receipt** to try it right now!")
+
+# ---------------- TAB 3: LOCAL ML CATEGORIZER ----------------
+with tab_ml:
+    from ml import categorizer
+
+    st.subheader("Train & Evaluate Your Local Transaction Auto-Categorizer")
+    st.write(
+        "This supervised **scikit-learn** pipeline combines **TF-IDF text features** "
+        "(`merchant + item`) with **log-scaled amount** inside a `LogisticRegression` classifier—running "
+        "100% locally on your computer in milliseconds (zero API cost)."
+    )
+
+    train_col, info_col = st.columns([1, 2])
+    if train_col.button("🚀 Train / Retrain Model", type="primary", width="stretch"):
+        with st.spinner("Training scikit-learn model on seed data + your SQLite transactions..."):
+            metrics = categorizer.train_categorizer(db.get_all_transactions())
+            db.log_model_run(
+                model_name="categorizer",
+                accuracy=metrics["accuracy"],
+                macro_f1=metrics["macro_f1"],
+                training_rows=metrics["train_rows"],
+                test_rows=metrics["test_rows"],
+            )
+            st.success(
+                f"Model trained! Held-out Test Accuracy: {metrics['accuracy'] * 100:.1f}% | "
+                f"Macro-F1: {metrics['macro_f1'] * 100:.1f}%"
+            )
+            st.rerun()
+
+    saved_metrics = categorizer.load_saved_metrics()
+    if saved_metrics:
+        info_col.info(
+            f"Current model trained on **{saved_metrics['total_rows']} rows** "
+            f"({saved_metrics['seed_rows']} starter seed + {saved_metrics['user_rows']} from your SQLite DB)."
+        )
+    else:
+        info_col.warning("No model trained yet—click **🚀 Train / Retrain Model** on the left to train v1!")
+
+    st.divider()
+
+    # Live Prediction Playground
+    st.subheader("🧪 Test Your Local Model Live")
+    with st.form("ml_predict_form"):
+        p_col1, p_col2, p_col3 = st.columns([2, 2, 1])
+        test_merchant = p_col1.text_input("Merchant", value="SQ *BLUE BOTTLE COFFEE")
+        test_item = p_col2.text_input("Item / Description", value="Iced Oat Latte")
+        test_amount = p_col3.number_input("Amount ($)", min_value=0.01, value=6.25, step=0.50)
+        run_pred = st.form_submit_button("🔮 Predict Category Locally", width="stretch")
+
+    if run_pred:
+        if not categorizer.model_exists():
+            st.warning("Click **🚀 Train / Retrain Model** above first!")
+        else:
+            pred_cat, pred_conf, top3 = categorizer.predict_category(
+                test_merchant, test_item, test_amount
+            )
+            res_col1, res_col2 = st.columns([1, 1.5])
+            res_col1.metric("Predicted Category", pred_cat, f"{pred_conf * 100:.1f}% confidence")
+            prob_df = pd.DataFrame(
+                [{"Category": c, "Confidence (%)": round(p * 100, 1)} for c, p in top3]
+            ).set_index("Category")
+            res_col2.bar_chart(prob_df)
+
+    # Model Evaluation Metrics & Explainability
+    if saved_metrics:
+        st.divider()
+        st.subheader("📈 Honest Model Evaluation (Unseen 20% Test Split)")
+
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("Test Accuracy", f"{saved_metrics['accuracy'] * 100:.1f}%")
+        m2.metric("Macro-F1 Score", f"{saved_metrics['macro_f1'] * 100:.1f}%")
+        m3.metric("Train Rows (80%)", f"{saved_metrics['train_rows']}")
+        m4.metric("Test Rows (20%)", f"{saved_metrics['test_rows']}")
+
+        eval_col1, eval_col2 = st.columns(2)
+        with eval_col1:
+            st.markdown("**Per-Category Precision, Recall & F1**")
+            st.dataframe(
+                pd.DataFrame(saved_metrics["per_class"]),
+                width="stretch",
+                hide_index=True,
+            )
+
+        with eval_col2:
+            st.markdown("**What Words Did the Model Learn? (Explainability)**")
+            words_rows = [
+                {"Category": cat, "Top Learned Keywords": ", ".join(words)}
+                for cat, words in saved_metrics["top_words"].items()
+            ]
+            st.dataframe(pd.DataFrame(words_rows), width="stretch", hide_index=True)
+
+        with st.expander("🔍 Confusion Matrix (Rows = Actual, Columns = Predicted)"):
+            cm_df = pd.DataFrame(
+                saved_metrics["confusion_matrix"],
+                index=saved_metrics["labels"],
+                columns=saved_metrics["labels"],
+            )
+            st.dataframe(cm_df, width="stretch")
+
+        runs_df = db.get_model_runs()
+        if not runs_df.empty:
+            with st.expander("🗂️ Training Run History (logged in SQLite `model_runs`)"):
+                st.dataframe(runs_df, width="stretch", hide_index=True)
