@@ -1,13 +1,12 @@
 """
-Finance Pilot v0.4 — SQLite + Gemini Vision + Local ML Categorizer + Anomalies & Forecasting!
+Finance Pilot v0.5 — Full-Stack Local AI/ML + Grounded Tool-Calling Finance Copilot!
 
-What's new in v0.4:
-- New Tab 4: Anomalies & Forecast (Phase 4 ML)
-  - Price-Inflation Tracker: catches items jumping in price at the same store (e.g., Organic Milk)
-  - Unsupervised Isolation Forest: flags out-of-pattern spending spikes with sensitivity slider
-  - Time-Series Spending Forecaster: Gradient Boosting with strict chronological train/test split
-    (zero data leakage!), Naive Baseline MAE comparison, and 4-week ahead projections
-  - Optional 1-click "Load 6-Month Demo History" to try time-series ML immediately
+What's new in v0.5:
+- New Tab 5: 💬 AI Finance Copilot (Reading + Writing)
+  - Tool-calling Gemini agent backed by strictly read-only SQLite SQL (exact math!)
+  - Semantic Vector Search using Gemini Embeddings (`gemini-embedding-001`) + NumPy Cosine Similarity
+  - Live tool-call inspector showing every SQL query & tool result transparently
+  - AI Monthly Financial Report Writer with 1-click Markdown download
 """
 
 from datetime import date
@@ -33,10 +32,10 @@ AUTO_CATEGORY_OPTION = "✨ Auto (ML Predict)"
 
 # 1. PAGE & DATABASE SETUP
 st.set_page_config(page_title="Finance Pilot", page_icon="🧾", layout="wide")
-st.title("🧾 Finance Pilot — Personal Finance Intelligence (v0.4)")
+st.title("🧾 Finance Pilot — Personal Finance Intelligence (v0.5)")
 st.caption(
-    "SQLite + Gemini Vision AI + scikit-learn Categorizer + Isolation Forest Anomalies + "
-    "Time-Series Spend Forecasting."
+    "SQLite + Gemini Vision + Local scikit-learn ML + Isolation Forest + Time-Series Forecasting + "
+    "Grounded AI Copilot (SQL Tools & Embeddings)."
 )
 
 DATA_DIR = Path(__file__).parent / "data"
@@ -123,12 +122,13 @@ selected_categories = st.sidebar.multiselect(
 search_query = st.sidebar.text_input("Search merchant or item", placeholder="e.g., Milk, Netflix")
 
 # 6. MAIN TABS
-tab_dashboard, tab_scanner, tab_ml, tab_forecast = st.tabs(
+tab_dashboard, tab_scanner, tab_ml, tab_forecast, tab_copilot = st.tabs(
     [
         "📊 Dashboard",
         "📸 Scan Receipt (AI Vision)",
         "🤖 ML Categorizer",
         "📈 Anomalies & Forecast",
+        "💬 AI Copilot",
     ]
 )
 
@@ -542,3 +542,124 @@ with tab_forecast:
 
         st.markdown("**Projected Next-30-Day Spend by Category**")
         st.dataframe(fcst["category_forecast"], width="stretch", hide_index=True)
+
+# ---------------- TAB 5: GROUNDED AI FINANCE COPILOT ----------------
+with tab_copilot:
+    st.subheader("💬 Grounded AI Finance Copilot (SQL Tools + Embeddings + Report Writer)")
+    st.write(
+        "Ask questions in plain English—the agent runs **read-only SQL** for exact math, "
+        "**Gemini embeddings** for semantic item search, and reads your **Phase 4 ML anomalies & forecast**."
+    )
+
+    chat_col, tools_col = st.columns([1.6, 1])
+
+    # ---- LEFT COLUMN: GROUNDED CHAT ----
+    with chat_col:
+        st.markdown("**Ask Your Finances Anything**")
+        if "copilot_messages" not in st.session_state:
+            st.session_state["copilot_messages"] = []
+
+        # Quick starter prompts
+        q_col1, q_col2, q_col3 = st.columns(3)
+        quick_prompt = None
+        if q_col1.button("🏆 Top 3 categories?", width="stretch"):
+            quick_prompt = "What are my top 3 spending categories by total spend, with exact totals and transaction counts?"
+        if q_col2.button("☕ Find caffeine items", width="stretch"):
+            quick_prompt = "Use semantic search to find all my caffeine or coffee purchases and add up how much I spent."
+        if q_col3.button("🚨 ML alerts & forecast", width="stretch"):
+            quick_prompt = "Summarize my current ML price spikes, spending anomalies, and next 30-day forecast."
+
+        with st.form("copilot_chat_form", clear_on_submit=True):
+            user_question = st.text_input(
+                "Ask a question",
+                placeholder="e.g., How much did I spend on Groceries vs Dining?",
+                label_visibility="collapsed",
+            )
+            send_col, clear_col = st.columns([3, 1])
+            send_clicked = send_col.form_submit_button("✨ Ask Copilot", type="primary", width="stretch")
+            clear_clicked = clear_col.form_submit_button("Clear Chat", width="stretch")
+
+        if clear_clicked:
+            st.session_state["copilot_messages"] = []
+            st.rerun()
+
+        active_q = quick_prompt or (user_question.strip() if send_clicked and user_question.strip() else None)
+        if active_q:
+            with st.spinner("Copilot is running SQL / semantic tools..."):
+                try:
+                    from copilot import agent
+
+                    history_for_model = [
+                        {"role": m["role"], "content": m["content"]}
+                        for m in st.session_state["copilot_messages"]
+                    ]
+                    answer, trace = agent.ask_copilot(active_q, chat_history=history_for_model)
+                    st.session_state["copilot_messages"].append({"role": "user", "content": active_q})
+                    st.session_state["copilot_messages"].append(
+                        {"role": "assistant", "content": answer, "trace": trace}
+                    )
+                except Exception as exc:
+                    st.error(f"Copilot error: {exc}")
+
+        # Display chat history (newest conversation stays readable)
+        for msg in st.session_state["copilot_messages"]:
+            with st.chat_message(msg["role"]):
+                st.markdown(msg["content"])
+                if msg["role"] == "assistant" and msg.get("trace"):
+                    with st.expander(f"🛠️ Inspect {len(msg['trace'])} Tool Call(s) Executed"):
+                        for step_idx, step in enumerate(msg["trace"], start=1):
+                            st.markdown(f"**Step {step_idx}: `{step['tool']}`**")
+                            if step["args"]:
+                                st.code(step["args"], language="json")
+                            st.json(step["result"])
+
+    # ---- RIGHT COLUMN: SEMANTIC SEARCH LAB + REPORT WRITER ----
+    with tools_col:
+        st.markdown("**🔍 Semantic Vector Search Lab**")
+        st.caption("Matches by *meaning* using 768-d Gemini embeddings + NumPy cosine similarity.")
+        with st.form("semantic_search_form"):
+            sem_query = st.text_input("Concept query", value="dairy and breakfast")
+            sem_k = st.slider("Top matches", min_value=3, max_value=12, value=5)
+            sem_run = st.form_submit_button("🔎 Search by Meaning", width="stretch")
+
+        if sem_run and sem_query.strip():
+            with st.spinner("Embedding & computing cosine similarity..."):
+                try:
+                    from copilot import embeddings
+
+                    sem_df = embeddings.semantic_search(sem_query, top_k=sem_k)
+                    if not sem_df.empty:
+                        st.dataframe(
+                            sem_df[["date", "merchant", "item", "amount", "similarity"]],
+                            width="stretch",
+                            hide_index=True,
+                        )
+                    else:
+                        st.info("No transactions to search.")
+                except Exception as exc:
+                    st.error(f"Embedding search failed: {exc}")
+
+        st.divider()
+
+        st.markdown("**📝 AI Financial Report Writer**")
+        st.caption("Auto-drafts a grounded Markdown review from SQL totals + ML anomalies & forecast.")
+        if st.button("✨ Draft Monthly Financial Review", type="primary", width="stretch"):
+            with st.spinner("Gathering verified SQL + ML data and drafting report..."):
+                try:
+                    from copilot import agent
+
+                    st.session_state["monthly_report_md"] = agent.generate_monthly_report()
+                except Exception as exc:
+                    st.error(f"Report generation failed: {exc}")
+
+        if "monthly_report_md" in st.session_state:
+            report_md = st.session_state["monthly_report_md"]
+            st.download_button(
+                "⬇️ Download Report (.md)",
+                data=report_md,
+                file_name="finance_pilot_monthly_review.md",
+                mime="text/markdown",
+                width="stretch",
+            )
+            with st.expander("📄 Read Drafted Report", expanded=True):
+                st.markdown(report_md)

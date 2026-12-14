@@ -52,6 +52,17 @@ def init_db() -> None:
             )
             """
         )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS item_embeddings (
+                transaction_id INTEGER PRIMARY KEY,
+                normalized_text TEXT NOT NULL,
+                vector_json TEXT NOT NULL,
+                model_name TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+            """
+        )
 
 
 def seed_sample_data_if_empty(csv_path: Path) -> int:
@@ -215,4 +226,33 @@ def get_model_runs() -> pd.DataFrame:
             ORDER BY id DESC
             """,
             conn,
+        )
+
+
+def get_cached_embeddings(model_name: str) -> dict[int, tuple[str, str]]:
+    """Return {transaction_id: (normalized_text, vector_json)} already embedded."""
+    with get_connection() as conn:
+        rows = conn.execute(
+            """
+            SELECT transaction_id, normalized_text, vector_json
+            FROM item_embeddings
+            WHERE model_name = ?
+            """,
+            (model_name,),
+        ).fetchall()
+    return {int(r[0]): (str(r[1]), str(r[2])) for r in rows}
+
+
+def upsert_embeddings(rows: list[tuple[int, str, str, str]]) -> None:
+    """Save (transaction_id, normalized_text, vector_json, model_name) rows."""
+    if not rows:
+        return
+    with get_connection() as conn:
+        conn.executemany(
+            """
+            INSERT OR REPLACE INTO item_embeddings
+                (transaction_id, normalized_text, vector_json, model_name)
+            VALUES (?, ?, ?, ?)
+            """,
+            rows,
         )
